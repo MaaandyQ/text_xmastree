@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>🎄 像素圣诞树生成器</title>
+
+<!-- 自定义字体 -->
+<style>
+@font-face {
+  font-family: 'MaruMonica';
+  src: url('x12y16pxMaruMonica.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+</style>
+
+<style>
+:root {
+  --bg: #0b1c2d;
+  --card: #f7f1e3;
+  --red: #e63946;
+  --green: #2a9d8f;
+  --yellow: #f4d35e;
+  --blue: #457b9d;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  font-family: 'MaruMonica', monospace;
+  color: #111;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 90%;
+  max-width: 600px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+h1 {
+  color: var(--yellow);
+  font-size: 52px;
+  margin-bottom: 20px;
+}
+
+.subtitle {
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+}
+
+.controls {
+  background: #26822D;
+  border: 3px solid #000;
+  border-radius: 12px 12px 8px 8px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 
+    0 0 0 2px #26822D,
+    0 0 0 5px #000;
+}
+
+input, select {
+  font-family: 'MaruMonica', monospace;
+  font-size: 14px;
+  padding: 10px;
+  margin: 8px 0;
+  width: 80%;
+  max-width: 400px;
+  border: 3px solid #000;
+  border-radius: 6px 6px 3px 3px;
+  box-shadow: 
+    0 0 0 1px var(--card),
+    0 0 0 4px #000;
+}
+
+.pixel-btn {
+  font-family: 'MaruMonica', monospace;
+  font-size: 14px;
+  padding: 12px 18px;
+  margin: 10px 5px;
+  background: var(--red);
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #000;
+}
+
+.pixel-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+
+.tree-frame {
+  background: #26822D;
+  border: 3px solid #000;
+  border-radius: 12px 12px 8px 8px;
+  padding: 20px;
+  box-shadow: 
+    0 0 0 2px #26822D,
+    0 0 0 5px #000,
+    8px 8px 0 var(--blue);
+}
+
+.tree-output {
+  white-space: pre;
+  font-size: 16px;
+  font-family: 'MaruMonica', monospace;
+  animation: twinkle 1.2s infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 12px;
+  color: #ccc;
+}
+
+/* 自定义弹窗样式 */
+.custom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #26822D;
+  border: 3px solid #000;
+  border-radius: 12px 12px 8px 8px;
+  padding: 20px;
+  max-width: 90%;
+  text-align: center;
+  box-shadow: 
+    0 0 0 2px #26822D,
+    0 0 0 5px #000,
+    8px 8px 0 rgba(0, 0, 0, 0.3);
+}
+
+.modal-text {
+  font-family: 'MaruMonica', monospace;
+  font-size: 16px;
+  color: #fff;
+  margin-bottom: 15px;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.modal-btn {
+  font-family: 'MaruMonica', monospace;
+  font-size: 14px;
+  padding: 12px 18px;
+  background: #E63A46;
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #000;
+  transition: all 0.2s;
+}
+
+.modal-btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+
+/* 移动端响应式设计 */
+@media screen and (max-width: 768px) {
+  .container {
+    width: 95% !important;
+    padding: 25px 15px !important;
+  }
+  
+  h1 {
+    font-size: 44px !important;
+    margin-bottom: 18px !important;
+  }
+  
+  .subtitle {
+    font-size: 16px !important;
+    margin-bottom: 25px !important;
+  }
+  
+  input, select {
+    width: 90% !important;
+    max-width: none !important;
+    font-size: 16px !important;
+    padding: 14px !important;
+  }
+  
+  .controls {
+    padding: 18px !important;
+    margin-bottom: 25px !important;
+  }
+  
+  .tree-frame {
+    padding: 18px !important;
+    margin: 0 5px !important;
+  }
+  
+  .tree-output {
+    font-size: 16px !important;
+  }
+  
+  .pixel-btn {
+    font-size: 16px !important;
+    padding: 14px 18px !important;
+    margin: 10px 3px !important;
+    width: calc(50% - 6px) !important;
+    box-sizing: border-box !important;
+    border-radius: 6px !important;
+  }
+  
+  .pixel-btn:hover {
+    transform: none !important;
+    box-shadow: 4px 4px 0 #000 !important;
+  }
+  
+  .footer {
+    font-size: 12px !important;
+    margin-top: 25px !important;
+  }
+}
+
+/* 超小屏幕优化 */
+@media screen and (max-width: 480px) {
+  .container {
+    width: 98% !important;
+    padding: 20px 12px !important;
+  }
+  
+  h1 {
+    font-size: 36px !important;
+    margin-bottom: 15px !important;
+  }
+  
+  .subtitle {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+  }
+  
+  input, select {
+    font-size: 16px !important;
+    padding: 12px !important;
+  }
+  
+  .controls {
+    padding: 15px !important;
+  }
+  
+  .tree-frame {
+    padding: 15px !important;
+  }
+  
+  .tree-output {
+    font-size: 14px !important;
+  }
+  
+  .pixel-btn {
+    font-size: 16px !important;
+    width: 100% !important;
+    margin: 8px 0 !important;
+    padding: 14px 16px !important;
+    border-radius: 6px !important;
+  }
+}
+
+/* 移动端弹窗样式 */
+@media screen and (max-width: 768px) {
+  .modal-content {
+    padding: 15px !important;
+    margin: 0 20px !important;
+  }
+  
+  .modal-text {
+    font-size: 14px !important;
+  }
+  
+  .modal-btn {
+    font-size: 14px !important;
+    padding: 12px 16px !important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>文字圣诞树生成器</h1>
+  <div class="subtitle">
+    ♡ 写一句话・选个颜文字，生成圣诞树，复制发给朋友一起过节！♡
+  </div>
+
+  <div class="controls">
+    <input id="textInput" placeholder="输入你的心情或祝福" />
+
+    <select id="emojiSelect">
+      <option value="(*^▽^*)">(*^▽^*)</option>
+      <option value="(｡•ᴗ•｡)♡">(｡•ᴗ•｡)♡</option>
+      <option value="(๑•̀ㅂ•́)و✧">(๑•̀ㅂ•́)و✧</option>
+      <option value="(´･ω･`)">(´･ω･`)</option>
+      <option value="(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧">(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</option>
+      <option value="★">★</option>
+      <option value="❤">❤</option>
+      <option value="(≧∇≦)/">(≧∇≦)/</option>
+      <option value="(✿◡‿◡)">(✿◡‿◡)</option>
+      <option value="( •̀ .̫ •́ )">( •̀ .̫ •́ )</option>
+      <option value="(╯°□°）╯︵ ┻━┻">(╯°□°）╯︵ ┻━┻</option>
+      <option value="┬─┬ ノ( ゜-゜ノ)">┬─┬ ノ( ゜-゜ノ)</option>
+      <option value="(；´∀｀)">(；´∀｀)</option>
+      <option value="( ◡ ω ◡ )">( ◡ ω ◡ )</option>
+      <option value="(◕‿◕)">(◕‿◕)</option>
+      <option value="(˘▾˘)">(˘▾˘)</option>
+      <option value="(╹ڡ╹)">(╹ڡ╹)</option>
+      <option value="(◕‿◕✿)">(◕‿◕✿)</option>
+      <option value="๑⁰̷̴͈⌔⁰̷̴͈๑">๑⁰̷̴͈⌔⁰̷̴͈๑</option>
+      <option value="^ ̳ට ̫ ට ̳^">^ ̳ට ̫ ට ̳^</option>
+    </select>
+
+    <select id="heightSelect">
+      <option value="5">高度5</option>
+      <option value="6">高度6</option>
+      <option value="7">高度7</option>
+      <option value="8">高度8</option>
+      <option value="9">高度9</option>
+      <option value="10">高度10</option>
+      <option value="11">高度11</option>
+      <option value="12" selected>高度12</option>
+      <option value="13">高度13</option>
+      <option value="14">高度14</option>
+      <option value="15">高度15</option>
+      <option value="16">高度16</option>
+      <option value="17">高度17</option>
+      <option value="18">高度18</option>
+      <option value="19">高度19</option>
+      <option value="20">高度20</option>
+    </select>
+
+    <div>
+      <button class="pixel-btn" onclick="generateTree()">种树</button>
+      <button class="pixel-btn" onclick="copyTree()">摘树</button>
+    </div>
+  </div>
+
+  <div class="tree-frame">
+    <div id="output" class="tree-output"></div>
+  </div>
+
+  <div class="footer">
+    脸红女孩出品
+  </div>
+
+</div>
+
+<!-- 自定义弹窗 -->
+<div id="customModal" class="custom-modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-text">已复制！快去发给朋友吧</div>
+    <button class="modal-btn" onclick="closeModal()">确定</button>
+  </div>
+</div>
+
+<script>
+function generateTree() {
+  const text = document.getElementById("textInput").value || "MERRY CHRISTMAS";
+  const emoji = document.getElementById("emojiSelect").value;
+  const height = parseInt(document.getElementById("heightSelect").value) || 12;
+
+  const chars = (emoji + text).split("");
+  let idx = 0;
+
+  const getChar = () => chars[(idx++) % chars.length];
+
+  let lines = [];
+  for (let i = 1; i <= height; i++) {
+    const space = " ".repeat(height - i);
+    const content = Array(i * 2 - 1).fill(0).map(getChar).join("");
+    lines.push(space + content);
+  }
+
+  lines.push(" ".repeat(height - 2) + "|||");
+  lines.push(" ".repeat(height - 2) + "|||");
+
+  document.getElementById("output").textContent = lines.join("\n");
+}
+
+function copyTree() {
+  const text = document.getElementById("output").innerText;
+  navigator.clipboard.writeText(text);
+  showModal();
+}
+
+function showModal() {
+  document.getElementById("customModal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("customModal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
